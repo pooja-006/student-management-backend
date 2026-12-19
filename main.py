@@ -16,14 +16,16 @@ app.add_middleware(
 )  
 
 
-# Database Connection
-connection = psycopg2.connect(
-    host='localhost',
-    port='5433',
-    database='postgres',
-    user='postgres',
-    password='postgres'
-)
+# # Database Connection
+# connection = psycopg2.connect(
+#     host='localhost',
+#     port='5433',
+#     database='postgres',
+#     user='postgres',
+#     password='postgres'
+# )
+
+connection = psycopg2.connect('postgresql://neondb_owner:npg_NY2B4wOaGmci@ep-green-thunder-big05o5s-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require')
 
 class Student(BaseModel):
     id:int = None
