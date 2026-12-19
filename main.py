@@ -3,6 +3,10 @@ from fastapi import FastAPI,HTTPException
 import psycopg2
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 app = FastAPI()
 
@@ -25,12 +29,12 @@ app.add_middleware(
 #     password='postgres'
 # )
 
-connection = psycopg2.connect('postgresql://neondb_owner:npg_NY2B4wOaGmci@ep-green-thunder-big05o5s-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require')
+connection = psycopg2.connect(os.getenv('DATABASE_URL'))
 
 class Student(BaseModel):
-    id:int = None
-    name: str = None
-    course: str = None
+    id:int
+    name: str  
+    course: str 
 
 # Get All Students
 @app.get('/students')
@@ -94,49 +98,6 @@ def update_student_record(id: int, student: Student):
         connection.rollback()
         cursor.close()
         raise HTTPException(status_code=400,detail='New ID Already Exist')
-
-# Partial Update 
-@app.patch('/students/{id}')
-def partial_update(id: int, student: Student):
-    try:
-        cursor=connection.cursor()
-        if(student.id!=None):
-            cursor.execute('UPDATE students SET id=%s WHERE id=%s',(student.id,id))
-        if(student.name!=None):
-            cursor.execute('UPDATE students SET name=%s WHERE id=%s',(student.name,id)) 
-        if(student.course!=None):
-            cursor.execute('UPDATE students SET course=%s WHERE id=%s',(student.course,id))
-        if(cursor.rowcount==0):
-            cursor.close()
-            raise HTTPException(status_code=400,detail='Invalid Id')
-        connection.commit()
-        cursor.close()
-        raise HTTPException(status_code=200,detail='Record Partially Updated!')
-    except psycopg2.IntegrityError:
-        connection.rollback()
-        cursor.close()
-        raise HTTPException(status_code=400,detail='New ID Already Exist')
-
-
-# Delete Student Record
-@app.delete('/students/{id}')
-def delete_student_record(id: int):
-     cursor=connection.cursor()
-     cursor.execute('DELETE FROM students WHERE id=%s',(id,))
-     if(cursor.rowcount==0):
-        cursor.close()
-        raise HTTPException(status_code=400,detail='ID does not Exist')
-     connection.commit()
-     cursor.close()
-     raise HTTPException(status_code=200,detail='Record Deleted Successfully!')
-     
-        
-   
-       
-    
-
-
-
 
 
 
