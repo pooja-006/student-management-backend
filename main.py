@@ -2,8 +2,19 @@
 from fastapi import FastAPI,HTTPException
 import psycopg2
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],        # List of allowed origins
+    allow_credentials=False,       # Allow cookies, Authorization headers, etc.
+    allow_methods=["*"],          # Allow all HTTP methods (GET, POST, PUT, DELETE, etc.)
+    allow_headers=["*"],          # Allow all headers
+)  
+
 
 # Database Connection
 connection = psycopg2.connect(
@@ -126,6 +137,21 @@ def delete_student_record(id: int):
 
 
 
+
+# Delete Student Record
+@app.delete('/students/{id}')
+def delete_student_record(id: int):
+     cursor=connection.cursor()
+     cursor.execute('DELETE FROM students WHERE id=%s',(id,))
+     if(cursor.rowcount==0):
+        cursor.close()
+        raise HTTPException(status_code=400,detail='ID does not Exist')
+     connection.commit()
+     cursor.close()
+     raise HTTPException(status_code=200,detail='Record Deleted Successfully!')
+     
+        
+   
 
     
 
